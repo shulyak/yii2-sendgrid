@@ -140,7 +140,6 @@ If you want to send to multiple recipients, you need to use the below method to 
 
  - `addSection()` - There is currently an issue with the SendGrid API where sections are not working.
  - `setSendAt()` - There is currently an issue with the SendGrid API where using `send_at` where the time shows the queued time not the actual time that the email was sent.
- - `setReplyTo()` - There is currently an issue with the SendGrid PHP API where the ReplyTo address only accepts the email address as a string. So you can't set a name.
 
 ---
 

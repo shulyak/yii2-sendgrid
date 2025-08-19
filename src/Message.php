@@ -633,15 +633,33 @@ class Message extends BaseMessage
                 $this->getSendGridMail()->setFrom( new \SendGrid\Email(null, $this->from) );
             }
 
-            // SendGrid-PHP library only supports string email
-            // however v3 Web API supports name & email
-            // @issue https://github.com/sendgrid/sendgrid-php/issues/390
-            // @TODO Was this fixed in newer versions?
             if ( isset($this->replyTo) ) {
-                if ( is_string($this->replyTo) ) {
+                if ( is_array($this->replyTo) ) {
+                    if ( is_numeric( key($this->replyTo) ) ) {
+                        if( ! is_string($this->replyTo[0]) || ( isset($this->replyTo[1]) && ! is_string($this->replyTo[1]) ) ) {
+                            Yii::warning('All elements of ReplyTo must be strings. ReplyTo will be ignored!');
+                        } else {
+                            $replyTo = new \SendGrid\ReplyTo($this->replyTo[0], (isset($this->replyTo[1]) ? $this->replyTo[1] : null));
+                        }
+                    } else {
+                        reset($this->replyTo);
+                        $email = key($this->replyTo);
+                        $name = $this->replyTo[$email];
+
+                        if( ! is_string($email) || ! is_string($name) ) {
+                            Yii::warning('Both key and value of ReplyTo must be strings. ReplyTo will be ignored!');
+                        } else {
+                            $replyTo = new \SendGrid\ReplyTo($email, $name);
+                        }
+                    }
+
+                    if( isset($replyTo) ) {
+                        $this->getSendGridMail()->setReplyTo($replyTo);
+                    }
+                } elseif ( is_string($this->replyTo) ) {
                     $this->getSendGridMail()->setReplyTo( new \SendGrid\ReplyTo($this->replyTo) );
                 } else {
-                    Yii::warning('ReplyTo must be a string and was ignored!');
+                    Yii::warning('ReplyTo must be a string or an array and was ignored!');
                 }
             }
 
